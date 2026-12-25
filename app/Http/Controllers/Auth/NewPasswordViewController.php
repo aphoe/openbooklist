@@ -12,7 +12,7 @@ class NewPasswordViewController extends Controller
      */
     public function __invoke(Request $request)
     {
-        $email = $request->session()->get('password_reset_email');
+        $email = $request->session()->get('password_reset_verified.email');
 
         if (! $email) {
             return redirect()->route('password.request');

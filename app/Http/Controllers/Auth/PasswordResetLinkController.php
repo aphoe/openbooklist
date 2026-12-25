@@ -26,6 +26,8 @@ class PasswordResetLinkController extends Controller
             $user->notify(new SendOTPNotification($otp->token));
         }
 
+        $request->session()->forget('password_reset_verified');
+
         // Always save email to session and redirect to verify form
         $request->session()->put('password_reset_email', $request->safe()->string('email'));
 

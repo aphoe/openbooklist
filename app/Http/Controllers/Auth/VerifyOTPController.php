@@ -24,7 +24,12 @@ class VerifyOTPController extends Controller
                 ->withInput($request->only('email'));
         }
 
-        // Validation successful, pass data to reset password form
+        $request->session()->put('password_reset_verified', [
+            'email' => (string) $email,
+            'token' => (string) $otp,
+            'verified_at' => now()->getTimestamp(),
+        ]);
+
         return redirect()->route('password.reset', [
             'token' => $otp,
         ]);
