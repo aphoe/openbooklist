@@ -86,8 +86,8 @@ const submit = () => {
                     <Link :href="route('password.request')" class="text-primary hover:text-primary/80 font-medium transition-colors mt-1">Change email</Link>
                 </div>
 
-                <div v-if="form.errors.otp || form.errors.email" class="mt-4 font-medium text-sm text-red-600 dark:text-red-400">
-                    {{ form.errors.otp || form.errors.email }}
+                <div v-if="form.errors.otp || form.errors.email || $page.props.errors.email" class="mt-4 font-medium text-sm text-red-600 dark:text-red-400">
+                    {{ form.errors.otp || form.errors.email || $page.props.errors.email }}
                 </div>
 
                 <form @submit.prevent="submit" class="mt-8 space-y-6">
