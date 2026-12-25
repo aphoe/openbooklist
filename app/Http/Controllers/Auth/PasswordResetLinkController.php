@@ -7,7 +7,6 @@ use App\Http\Requests\Auth\PasswordResetLinkRequest;
 use App\Models\User;
 use App\Notifications\Auth\SendOTPNotification;
 use Ichtrojan\Otp\Otp;
-use Illuminate\Support\Facades\Log;
 
 class PasswordResetLinkController extends Controller
 {
@@ -20,8 +19,6 @@ class PasswordResetLinkController extends Controller
 
         if ($user) {
             $otp = (new Otp)->generate($user->email, 'numeric', 6, 60);
-
-            Log::info("Generated OTP for {$user->email}: {$otp->token}");
 
             $user->notify(new SendOTPNotification($otp->token));
         }
