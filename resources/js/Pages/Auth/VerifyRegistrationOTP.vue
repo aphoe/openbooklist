@@ -82,8 +82,8 @@ const submit = () => {
                     <span>We sent a 6-digit code to <span class="font-medium text-slate-900 dark:text-slate-200">{{ email }}</span></span>
                 </div>
 
-                <div v-if="form.errors.otp || form.errors.email" class="mt-4 font-medium text-sm text-red-600 dark:text-red-400">
-                    {{ form.errors.otp || form.errors.email }}
+                <div v-if="form.errors.otp || form.errors.email || $page.props.errors.email" class="mt-4 font-medium text-sm text-red-600 dark:text-red-400">
+                    {{ form.errors.otp || form.errors.email || $page.props.errors.email }}
                 </div>
 
                 <form @submit.prevent="submit" class="mt-8 space-y-6">

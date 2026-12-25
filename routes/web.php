@@ -12,23 +12,28 @@ Route::post('/register', \App\Http\Controllers\Auth\RegisterController::class);
 Route::get('/verify-registration', \App\Http\Controllers\Auth\VerifyRegistrationOTPViewController::class)
     ->name('verification.notice');
 Route::post('/verify-registration', \App\Http\Controllers\Auth\VerifyRegistrationController::class)
+    ->middleware('throttle:registration-otp-verify')
     ->name('verification.verify');
 Route::post('/verify-registration/resend', \App\Http\Controllers\Auth\VerifyRegistrationResendController::class)
+    ->middleware('throttle:registration-otp-send')
     ->name('verification.send');
 
 Route::get('/forgot-password', \App\Http\Controllers\Auth\PasswordResetLinkViewController::class)
     ->name('password.request');
 Route::post('/forgot-password', \App\Http\Controllers\Auth\PasswordResetLinkController::class)
+    ->middleware('throttle:password-otp-send')
     ->name('password.email');
 
 Route::get('/verify-otp', \App\Http\Controllers\Auth\VerifyOTPViewController::class)
     ->name('password.verify.form');
 Route::post('/verify-otp', \App\Http\Controllers\Auth\VerifyOTPController::class)
+    ->middleware('throttle:password-otp-verify')
     ->name('password.verify.otp');
 
 Route::get('/reset-password/{token}', \App\Http\Controllers\Auth\NewPasswordViewController::class)
     ->name('password.reset');
 Route::post('/reset-password', \App\Http\Controllers\Auth\NewPasswordController::class)
+    ->middleware('throttle:password-reset')
     ->name('password.store');
 
 Route::middleware('auth')->group(function () {

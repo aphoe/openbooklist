@@ -23,7 +23,6 @@ class RegisterController extends Controller
         ]);
 
         $otp = (new \Ichtrojan\Otp\Otp)->generate($user->email, 'numeric', 6, 60);
-        \Illuminate\Support\Facades\Log::info("Generated Registration OTP for {$user->email}: {$otp->token}");
 
         $user->notify(new \App\Notifications\Auth\SendOTPNotification($otp->token));
 

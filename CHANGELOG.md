@@ -5,6 +5,37 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.1] - 2026-12-26
+
+Security release. It fixes a critical account takeover in the password reset
+flow that affects every release from 1.0.0 to 1.7.0. All users should upgrade
+as soon as possible.
+
+### Security
+
+- **Password resets now require a verified OTP.** Anyone who knew a user's
+  email address could set a new password for that account without the one-time
+  code. A reset is now accepted only in the session that verified the code, for
+  the same email, once, and within 15 minutes. Reported by Ugur Celik
+  ([@ucsurf](https://github.com/ucsurf)).
+- **Password resets revoke existing access.** Resetting a password now deletes
+  the user's API tokens, so browser extensions and apps need a new token, and
+  signs out their other sessions. Changing a password in settings also signs
+  out other sessions, but keeps API tokens.
+- **OTP and password reset routes are rate limited.** Requesting, resending,
+  and verifying codes, and submitting a new password, are limited per email and
+  IP address, with an hourly cap per email across all IP addresses.
+- **One-time codes are no longer written to the application log by the auth
+  controllers.** With `MAIL_MAILER=log`, codes still appear in the log as part
+  of the logged emails.
+
+### Upgrading
+
+- Delete old application logs, which may contain one-time codes.
+- Clear stored sessions after upgrading, so that everyone signs in again.
+- If you suspect an account was compromised, reset its password after
+  upgrading to revoke its API tokens.
+
 ## [1.7.0] - 2026-09-04
 
 Add bookmark image uploads and tag filtering, a responsive mobile sidebar, and
@@ -57,5 +88,6 @@ consistent GitHub title cleanup.
 
 - Replace flash banners with toast alerts.
 
+[1.7.1]: https://github.com/aphoe/openbooklist/compare/1.7.0...1.7.1
 [1.7.0]: https://github.com/aphoe/openbooklist/compare/1.6.0...1.7.0
 [1.6.0]: https://github.com/aphoe/openbooklist/compare/1.5.0...1.6.0
