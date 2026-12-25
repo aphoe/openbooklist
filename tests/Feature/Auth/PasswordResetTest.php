@@ -5,8 +5,10 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use App\Notifications\Auth\PasswordChangedNotification;
 use App\Notifications\Auth\SendOTPNotification;
+use App\Repositories\UserRepository;
 use Ichtrojan\Otp\Otp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
@@ -164,6 +166,58 @@ class PasswordResetTest extends TestCase
 
         $this->get(route('password.reset', ['token' => '000000']))
             ->assertRedirect(route('password.request'));
+    }
+
+    public function test_password_reset_revokes_only_the_users_api_tokens(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $user->createToken('extension');
+        $otherUser->createToken('extension');
+
+        $this->submitNewPassword($user->email, $this->verifyOtp($user))->assertRedirect(route('login'));
+
+        $this->assertSame(0, $user->tokens()->count());
+        $this->assertSame(1, $otherUser->tokens()->count());
+    }
+
+    public function test_password_reset_rotates_the_remember_token(): void
+    {
+        $user = User::factory()->create();
+
+        $this->submitNewPassword($user->email, $this->verifyOtp($user))->assertRedirect(route('login'));
+
+        $this->assertNotSame($user->remember_token, $user->fresh()->remember_token);
+    }
+
+    public function test_password_reset_ends_existing_sessions(): void
+    {
+        $user = User::factory()->create();
+        $this->post(route('login'), ['email' => $user->email, 'password' => 'password']);
+        $this->get(route('dashboard'))->assertOk();
+
+        app(UserRepository::class)->resetPassword($user->fresh(), self::NEW_PASSWORD);
+        Auth::forgetGuards();
+
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_changing_password_in_settings_keeps_the_current_session(): void
+    {
+        $user = User::factory()->create();
+        $this->post(route('login'), ['email' => $user->email, 'password' => 'password']);
+        $this->get(route('dashboard'))->assertOk();
+
+        $this->put(route('settings.password'), [
+            'current_password' => 'password',
+            'password' => self::NEW_PASSWORD,
+            'password_confirmation' => self::NEW_PASSWORD,
+        ])->assertSessionHasNoErrors();
+        Auth::forgetGuards();
+
+        $this->assertPasswordWasReset($user);
+        $this->get(route('dashboard'))->assertOk();
     }
 
     private function generateOtp(User $user): string

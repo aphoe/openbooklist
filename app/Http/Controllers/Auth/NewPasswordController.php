@@ -29,7 +29,7 @@ class NewPasswordController extends Controller
             return back()->withErrors(['email' => 'We can\'t find a user with that email address.']);
         }
 
-        $repository->updatePassword($user, $request->safe()->string('password'));
+        $repository->resetPassword($user, $request->safe()->string('password'));
 
         $user->notify(new PasswordChangedNotification);
 

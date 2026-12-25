@@ -3,7 +3,9 @@
 namespace App\Repositories;
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserRepository
 {
@@ -28,6 +30,19 @@ class UserRepository
         $user->password = Hash::make($password);
 
         return $user->save();
+    }
+
+    /**
+     * Reset the user's password and revoke their API tokens and remember-me logins.
+     */
+    public function resetPassword(User $user, string $password): bool
+    {
+        return DB::transaction(function () use ($user, $password): bool {
+            $user->setRememberToken(Str::random(60));
+            $user->tokens()->delete();
+
+            return $this->updatePassword($user, $password);
+        });
     }
 
     /**
